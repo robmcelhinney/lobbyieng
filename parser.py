@@ -232,6 +232,23 @@ def safe_get(row, key):
     val = row.get(key)
     return (val if val is not None else "").strip()
 
+# The register has published identical periods with commas and with full stops.
+PERIOD_LABEL_RE = re.compile(
+    r"(1)\s+(Jan|May|Sep)[.,]\s+(\d{4})\s+to\s+"
+    r"(30|31)\s+(Apr|Aug|Dec)[.,]\s+(\d{4})"
+)
+
+def normalize_period_label(period):
+    match = PERIOD_LABEL_RE.fullmatch(period)
+    if not match:
+        return period
+    start, start_month, start_year, end, end_month, end_year = match.groups()
+    if start_year != end_year or (end, end_month) != {
+        "Jan": ("30", "Apr"), "May": ("31", "Aug"), "Sep": ("31", "Dec")
+    }[start_month]:
+        return period
+    return f"{start} {start_month}. {start_year} to {end} {end_month}. {end_year}"
+
 def extract_period_year(period):
     match = re.search(r"(\d{4})\s*$", period or "")
     return int(match.group(1)) if match else None
@@ -613,7 +630,7 @@ def fetch_and_parse_csv_from_file(file_path):
                 "url": url_val,
                 "lobbyist_name": safe_get(row, "Lobbyist Name"),
                 "date_published": published_date,
-                "period": safe_get(row, "Period"),
+                "period": normalize_period_label(safe_get(row, "Period")),
                 "relevant_matter": safe_get(row, "Relevant Matter"),
                 "public_policy_area": safe_get(row, "Public Policy Area"),
                 "specific_details": safe_get(row, "Specific Details"),

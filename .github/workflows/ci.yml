@@ -26,6 +26,9 @@ jobs:
           uv run python -m compileall -q parser.py scripts
           uv run python -c "import parser; assert parser.engine is None and parser.Session is None"
 
+      - name: Reporting period regression test
+        run: uv run python tests/test_period_labels.py
+
       - name: Install JS deps
         run: npm ci
 
