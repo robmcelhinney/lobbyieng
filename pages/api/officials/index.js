@@ -56,7 +56,7 @@ export default async function handler(req, res) {
               lr.period,
               dpo.lobbying_record_id,
               CAST(substr(lr.period, 8, 4) AS INTEGER) AS year,
-              CASE substr(lr.period, 4, 3)
+              CASE substr(lr.period, 3, 3)
                 WHEN 'Jan' THEN 1
                 WHEN 'Feb' THEN 2
                 WHEN 'Mar' THEN 3
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
               ROW_NUMBER() OVER (
                 PARTITION BY dpo.person_name
                 ORDER BY CAST(substr(lr.period, 8, 4) AS INTEGER) DESC,
-                         CASE substr(lr.period, 4, 3)
+                         CASE substr(lr.period, 3, 3)
                            WHEN 'Jan' THEN 1
                            WHEN 'Feb' THEN 2
                            WHEN 'Mar' THEN 3
@@ -150,7 +150,7 @@ export default async function handler(req, res) {
       officials = Array.from(nameMap.values()).map((variants) => {
         const best = variants.reduce((acc, cur) => {
           const extract = (p) => {
-            const m = p.period.match(/(\d{1,2}) (\w+), (\d{4})/)
+            const m = p.period.match(/(\d{1,2}) (\w+)[.,] (\d{4})/)
             if (!m) return { year: 0, month: 0 }
             const year = parseInt(m[3], 10)
             const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
